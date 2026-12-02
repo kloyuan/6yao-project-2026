@@ -1,0 +1,15 @@
+[Unit]
+Description=Liuyao Web (Next.js)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=liuyao
+WorkingDirectory=/opt/liuyao/frontend
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/npm run start -- -H 127.0.0.1 -p 3000
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

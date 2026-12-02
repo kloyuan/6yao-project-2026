@@ -14,5 +14,6 @@ frontend/.env
 frontend/.env.local
 .DS_Store
 frontend/.next/
+frontend/public/fonts/
 .DS_Store
 *.tsbuildinfo

@@ -1,0 +1,16 @@
+# 把 example.com 换成你的域名；Caddy 会自动申请 HTTPS 证书
+example.com {
+	encode zstd gzip
+
+	# 字体分片缓存 30 天
+	header /fonts/files/* Cache-Control "public, max-age=2592000"
+
+	# /api/xxx -> 后端 /xxx
+	handle_path /api/* {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}
