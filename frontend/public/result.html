@@ -4,9 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>方寸 · 卦象解读</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400&display=swap" rel="stylesheet">
+  <link href="/fonts/noto-serif-sc.css" rel="stylesheet">
 
   <style>
     :root {
@@ -216,12 +214,6 @@
     .dyn-badge { font-size: 9px; color: var(--seal); border: 0.5px solid var(--seal); border-radius: 3px; padding: 1px 4px; }
 
     /* ── Interpretation ───────────────────────────────── */
-    .interp-summary {
-      font-family: var(--font-serif);
-      font-size: 15px; line-height: 1.85;
-      padding-bottom: 16px; margin-bottom: 16px;
-      border-bottom: 0.5px solid rgba(26,26,27,0.08);
-    }
     .interp-sub { margin-bottom: 16px; }
     .interp-sub-title {
       font-size: 10px; letter-spacing: 0.18em; opacity: 0.38; text-transform: uppercase;
@@ -382,7 +374,7 @@
 <script>
 'use strict';
 
-const API   = window.location.hostname === 'localhost' ? 'http://localhost:8000' : 'https://6yao-project-2026-production.up.railway.app';
+const API   = window.location.hostname === 'localhost' ? 'http://localhost:8000' : '/api';
 const DID   = new URLSearchParams(window.location.search).get('id');
 const LBLS  = ['初爻','二爻','三爻','四爻','五爻','上爻'];
 
@@ -559,35 +551,37 @@ function rThrows(lines) {
 
 function rInterpLoading() {
   return `<div class="panel" id="interpCard">
-    <div class="sec-title">白话解读</div>
+    <div class="sec-title">卦象解读</div>
     ${sk()}
   </div>`;
 }
 
-function rInterp(interp, hasChg) {
+function rInterp(interp) {
   if (!interp || interp.error) {
     return `<div class="panel" id="interpCard">
-      <div class="sec-title">白话解读</div>
+      <div class="sec-title">卦象解读</div>
       <div class="err-state">解读暂时无法生成，请稍后刷新重试。</div>
     </div>`;
   }
+  const sub = (title, body) =>
+    `<div class="interp-sub"><div class="interp-sub-title">${title}</div>${body}</div>`;
+  const text = t => `<div class="interp-body">${esc(t)}</div>`;
   const parts = [];
+
   if (interp.summary)
-    parts.push(`<div class="interp-summary">${esc(interp.summary)}</div>`);
-  if (interp.base_reading)
-    parts.push(`<div class="interp-sub"><div class="interp-sub-title">本卦解读</div><div class="interp-body">${esc(interp.base_reading)}</div></div>`);
-  if (hasChg && interp.changing_lines_analysis)
-    parts.push(`<div class="interp-sub"><div class="interp-sub-title">动爻分析</div><div class="interp-body">${esc(interp.changing_lines_analysis)}</div></div>`);
-  if (hasChg && interp.changed_hexagram_trend)
-    parts.push(`<div class="interp-sub"><div class="interp-sub-title">变卦趋势</div><div class="interp-body">${esc(interp.changed_hexagram_trend)}</div></div>`);
-  if (interp.category_advice)
-    parts.push(`<div class="interp-sub"><div class="interp-sub-title">领域建议</div><div class="interp-body">${esc(interp.category_advice)}</div></div>`);
+    parts.push(sub('白话解读', text(interp.summary)));
+
+  const course = [interp.base_reading, interp.change_reading].filter(Boolean);
+  if (course.length)
+    parts.push(sub('此刻与去向', course.map(text).join('<div style="height:10px"></div>')));
+
   if (interp.action_advice && interp.action_advice.length) {
     const items = interp.action_advice.map(a => `<li class="action-item">${esc(a)}</li>`).join('');
-    parts.push(`<div class="interp-sub"><div class="interp-sub-title">行动建议</div><ul class="action-list">${items}</ul></div>`);
+    parts.push(sub('行动建议', `<ul class="action-list">${items}</ul>`));
   }
+
   return `<div class="panel" id="interpCard">
-    <div class="sec-title">白话解读</div>
+    <div class="sec-title">卦象解读</div>
     ${parts.join('<div class="divider"></div>')}
   </div>`;
 }
@@ -692,11 +686,10 @@ let interpReady = false;
 
 function mount() {
   if (!resultData) return;
-  const hasChg = resultData.changing_lines.length > 0;
   document.getElementById('root').innerHTML = `
     ${rQuestion(resultData)}
     ${rHexagram(resultData)}
-    ${interpReady ? rInterp(interpData, hasChg) : rInterpLoading()}
+    ${interpReady ? rInterp(interpData) : rInterpLoading()}
     ${rThrows(resultData.lines)}
     <div id="chatWrap">${rChat()}</div>
   `;
@@ -706,8 +699,7 @@ function mount() {
 function patchInterp() {
   const card = document.getElementById('interpCard');
   if (!card) return;
-  const hasChg = resultData?.changing_lines.length > 0;
-  card.outerHTML = rInterp(interpData, hasChg);
+  card.outerHTML = rInterp(interpData);
 }
 
 async function init() {

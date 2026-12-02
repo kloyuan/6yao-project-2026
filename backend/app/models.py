@@ -75,9 +75,7 @@ class InterpretationResponse(BaseModel):
     divination_id: str
     summary: Optional[str] = None
     base_reading: Optional[str] = None
-    changing_lines_analysis: Optional[str] = None
-    changed_hexagram_trend: Optional[str] = None
-    category_advice: Optional[str] = None
+    change_reading: Optional[str] = None
     action_advice: Optional[list[str]] = None
     generated_by: str = "ai"
     provider: Optional[str] = None

@@ -35,9 +35,7 @@ export interface Interpretation {
   divination_id: string
   summary: string | null
   base_reading: string | null
-  changing_lines_analysis: string | null
-  changed_hexagram_trend: string | null
-  category_advice: string | null
+  change_reading: string | null
   action_advice: string[] | null
   generated_by: string
   provider: string | null
