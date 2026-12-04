@@ -50,7 +50,8 @@ def test_followup_prompt_system_contains_hexagram():
     ctx["messages"] = []
     system, messages = build_followup_prompt(ctx, "我该怎么做？")
     assert "乾" in system
-    assert "以上解读基于本次卦象" in system
+    assert "以上解读基于本次卦象：" not in system
+    assert "最多4句话" in system
 
 
 def test_followup_prompt_includes_user_message():
